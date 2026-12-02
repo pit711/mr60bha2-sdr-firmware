@@ -83,8 +83,8 @@ Version: `FWOPT?` → `FWOPT 0.7.0 espsoup rx-only C5`.
 * Protocol, measurements and limitations: [docs/espsoup-c5.md](docs/espsoup-c5.md)
 * License: GPL-3.0 (ESP-SDR is GPL-3.0-or-later; see [NOTICE](NOTICE) for the
   ESPsoup additions and the note on C5VRX-inspired parts)
-* Thanks to Florian Euchner, Zoltan Doczi and everyone at
-  [ESPARGOS](https://espargos.net/) for ESP-SDR and for releasing it under the GPL.
+* ESP-SDR: Florian Euchner, Zoltan Doczi and
+  [ESPARGOS](https://espargos.net/), released under the GPL.
 
 ### Build and flash the ESPsoup C5 firmware
 
