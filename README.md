@@ -2,7 +2,7 @@
 
 Repository: [github.com/pit711/mr60bha2-sdr-firmware](https://github.com/pit711/mr60bha2-sdr-firmware)
 
-This is the **ESPsoup radar firmware**: receive-only ESP-SDR firmware for
+**ESPsoup radar firmware**: receive-only ESP-SDR firmware for
 **ESP32-C6** boards that carry a 60 GHz **HLK-LD6002 / Seeed MR60BHA2** radar
 module on GPIO16/17, such as the Seeed Studio XIAO ESP32-C6 on the MR60BHA2
 kit. One USB connection (native USB Serial/JTAG) serves both the ESP-SDR
@@ -55,7 +55,7 @@ The ESPsoup firmware README (ESP32-C5) and the upstream ESP-SDR documentation fo
 
 # ESPsoup firmware (ESP-SDR fork for the ESP32-C5)
 
-This is **ESPsoup firmware**, a fork of [ESPARGOS ESP-SDR](https://github.com/ESPARGOS/esp-sdr)
+**ESPsoup firmware** is a fork of [ESPARGOS ESP-SDR](https://github.com/ESPARGOS/esp-sdr)
 with receive-only extensions for the **ESP32-C5**. It is the firmware behind the
 ESPsoup SDR app, and it stays compatible with the upstream protocol and the
 [ESP-SDR browser viewer](https://espargos.net/espsdr/app/): every upstream
@@ -164,7 +164,7 @@ While we have a very good understanding of how the IQ sampling functionality wor
 USB, UART, and flash requirements above refer to the standard profiles; see each
 special profile for its board requirements.
 
-## Special Chip- / Board-Specific Profiles
+## Special profiles
 
 <a id="s31-streaming"></a>
 
