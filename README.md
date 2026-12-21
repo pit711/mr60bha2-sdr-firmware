@@ -19,11 +19,21 @@ apply to the ESP32-C6; it uses the upstream C6 receiver path.
 | `RADAR?` | `RADAR <n> <crc32>\n` followed by `n` raw radar bytes (max 4096) |
 | `RADARTX <hex>` | writes up to 60 bytes to the radar, `OK` (`ERR radar_args` on bad input) |
 | `RADARINFO?` | `RADARINFO <ready> <baud> <pending> <bufsize> <rx_total> <tx_total>` |
+| `ANT?` | `ANT INTERNAL\n` or `ANT EXTERNAL\n` |
+| `ANT INTERNAL` / `ANT EXTERNAL` | selects the onboard ceramic antenna or the u.FL connector, `OK` (`ERR antenna_args` on bad input) |
 
 `CAPS` gains the token `RADAR`. The radar runs on UART1 (TX GPIO16, RX GPIO17,
 115200 baud, 16 KB receive buffer, Kconfig `ESP_SDR_RADAR_*`). Because GPIO16/17
 are the C6's default UART0 pins, the build profile disables the ESP-SDR burst
 UART0 and the console; use the native USB port.
+
+The Seeed Studio XIAO ESP32-C6 has an FM8625H RF switch between its onboard
+ceramic antenna and the u.FL connector: GPIO3 (low) powers the switch and
+GPIO14 selects the port (low = onboard, high = external). The radar profile
+enables the switch (`CONFIG_ESP_SDR_ANTENNA_SWITCH`, pins `ESP_SDR_ANTENNA_*`),
+so `CAPS` also gains the token `ANTENNA` and `ANT EXTERNAL` switches the
+2.4 GHz receive path at runtime. The 60 GHz radar link is unaffected and a
+reboot returns to the onboard antenna. Other C6 builds leave the switch off.
 
 ### Build and flash
 
