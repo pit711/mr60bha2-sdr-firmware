@@ -38,6 +38,7 @@ static unsigned burst_serial_baud(void) { return 921600; }
 static bool spectrum_command(const char *s,unsigned f,void *acquire){return false;}
 static bool ring_test(const char *s){return false;}
 static void reply(const char *s) { snprintf(response,sizeof(response),"%s",s); }
+static bool radar_link_command(const char *s) { (void)s; return false; }
 static bool gain_command(const char *s) { return false; }
 static unsigned gain_max(void) { return 84; }
 #include "burst_limits.h"

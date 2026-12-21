@@ -66,6 +66,15 @@
       "preview": false
     },
     {
+      "id": "esp32c6-radar",
+      "target": "esp32c6",
+      "label": "ESP32-C6 radar (ESPsoup radar firmware, MR60BHA2)",
+      "idf_ref": "25fe69f946311abdaf9ad56591f25fedbc20ac98",
+      "allow_larger_flash": true,
+      "preview": false,
+      "sdkconfig": "sdkconfig.defaults.esp32c6-radar"
+    },
+    {
       "id": "esp32h2",
       "target": "esp32h2",
       "label": "ESP32-H2 (2 MB or larger)",
