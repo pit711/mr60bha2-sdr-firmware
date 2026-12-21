@@ -20,7 +20,7 @@ apply to the ESP32-C6; it uses the upstream C6 receiver path.
 | `RADARTX <hex>` | writes up to 60 bytes to the radar, `OK` (`ERR radar_args` on bad input) |
 | `RADARINFO?` | `RADARINFO <ready> <baud> <pending> <bufsize> <rx_total> <tx_total>` |
 | `ANT?` | `ANT INTERNAL\n` or `ANT EXTERNAL\n` |
-| `ANT INTERNAL` / `ANT EXTERNAL` | selects the onboard ceramic antenna or the u.FL connector, `OK` (`ERR antenna_args` on bad input) |
+| `ANT INTERNAL` / `ANT EXTERNAL` | selects the onboard ceramic antenna or the u.FL connector, `OK` (`ERR antenna_args` on bad input, `ERR antenna_unavailable` / `ERR antenna_io` on GPIO failure) |
 
 `CAPS` gains the token `RADAR`. The radar runs on UART1 (TX GPIO16, RX GPIO17,
 115200 baud, 16 KB receive buffer, Kconfig `ESP_SDR_RADAR_*`). Because GPIO16/17

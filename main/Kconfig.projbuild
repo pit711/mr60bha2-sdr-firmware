@@ -100,11 +100,13 @@ menu "Antenna switch"
     config ESP_SDR_ANTENNA_SWITCH_ENABLE_PIN
         int "RF switch supply GPIO (low = on)"
         depends on ESP_SDR_ANTENNA_SWITCH
+        range 0 30
         default 3
 
     config ESP_SDR_ANTENNA_SELECT_PIN
         int "RF switch port select GPIO (low = onboard, high = external)"
         depends on ESP_SDR_ANTENNA_SWITCH
+        range 0 30
         default 14
 
 endmenu

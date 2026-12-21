@@ -11,6 +11,7 @@ GPIO_HEADER = '''#pragma once
 #include <stdint.h>
 typedef int esp_err_t;
 #define ESP_OK 0
+#define ESP_FAIL -1
 typedef int gpio_num_t;
 typedef enum { GPIO_MODE_OUTPUT = 1 } gpio_mode_t;
 typedef enum { GPIO_PULLUP_DISABLE = 0 } gpio_pullup_t;
@@ -39,14 +40,16 @@ static uint64_t configured_mask;
 static int pin_levels[64];
 static char response[64];
 static int send_calls;
+static bool config_fails, level_fails;
 
 esp_err_t gpio_config(const gpio_config_t *config) {
     configured_mask = config->pin_bit_mask;
     assert(config->mode == GPIO_MODE_OUTPUT);
-    return ESP_OK;
+    return config_fails ? ESP_FAIL : ESP_OK;
 }
 esp_err_t gpio_set_level(gpio_num_t pin, uint32_t level) {
     assert(pin >= 0 && pin < 64);
+    if (level_fails) return ESP_FAIL;
     pin_levels[pin] = (int)level;
     return ESP_OK;
 }
@@ -62,8 +65,18 @@ static void command(const char *line) {
     assert(antenna_command(line));
 }
 int main(void) {
+    config_fails = true;
     antenna_init();
     assert(configured_mask == ((1ULL << 3) | (1ULL << 14)));
+    command("ANT?");
+    assert(!strcmp(response, "ERR antenna_unavailable\n"));
+    config_fails = false;
+    level_fails = true;
+    antenna_init();
+    command("ANT EXTERNAL");
+    assert(!strcmp(response, "ERR antenna_unavailable\n"));
+    level_fails = false;
+    antenna_init();
     assert(pin_levels[3] == 0 && pin_levels[14] == 0);
     command("ANT?");
     assert(!strcmp(response, "ANT INTERNAL\n"));
@@ -77,11 +90,17 @@ int main(void) {
     assert(!strcmp(response, "ANT INTERNAL\n"));
     command("ANT BOTH");
     assert(!strcmp(response, "ERR antenna_args\n") && pin_levels[14] == 0);
+    level_fails = true;
+    command("ANT EXTERNAL");
+    assert(!strcmp(response, "ERR antenna_io\n") && pin_levels[14] == 0);
+    level_fails = false;
+    command("ANT?");
+    assert(!strcmp(response, "ANT INTERNAL\n"));
     response[0] = '\0';
     assert(!antenna_command("ANTENNA?"));
     assert(response[0] == '\0');
     assert(!antenna_command("FREQ 2412"));
-    assert(send_calls == 6);
+    assert(send_calls == 10);
     return 0;
 }
 '''

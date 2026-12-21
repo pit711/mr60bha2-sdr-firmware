@@ -24,8 +24,8 @@ void antenna_init(void) {
     /* FM8625H on the Seeed Studio XIAO ESP32-C6: GPIO3 is the active-low
      * switch supply (P-FET), GPIO14 the port select (low = onboard ceramic,
      * high = external u.FL). Default to the onboard antenna. */
-    (void)gpio_set_level((gpio_num_t)CONFIG_ESP_SDR_ANTENNA_SWITCH_ENABLE_PIN, 0);
-    (void)gpio_set_level((gpio_num_t)CONFIG_ESP_SDR_ANTENNA_SELECT_PIN, 0);
+    if (gpio_set_level((gpio_num_t)CONFIG_ESP_SDR_ANTENNA_SWITCH_ENABLE_PIN, 0) != ESP_OK ||
+        gpio_set_level((gpio_num_t)CONFIG_ESP_SDR_ANTENNA_SELECT_PIN, 0) != ESP_OK) return;
     external = false;
     ready = true;
 }
@@ -45,8 +45,12 @@ bool antenna_command(const char *line) {
         reply("ERR antenna_args\n");
         return true;
     }
-    external = !strcmp(value, "EXTERNAL");
-    (void)gpio_set_level((gpio_num_t)CONFIG_ESP_SDR_ANTENNA_SELECT_PIN, external ? 1 : 0);
+    const bool want_external = !strcmp(value, "EXTERNAL");
+    if (gpio_set_level((gpio_num_t)CONFIG_ESP_SDR_ANTENNA_SELECT_PIN, want_external ? 1 : 0) != ESP_OK) {
+        reply("ERR antenna_io\n");
+        return true;
+    }
+    external = want_external;
     reply("OK\n");
     return true;
 }
