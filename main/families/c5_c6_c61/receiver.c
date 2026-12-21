@@ -10,6 +10,7 @@
 #include "esp_phy_cert_test.h"
 #include "esp_rom_crc.h"
 #include "radar_link.h"
+#include "antenna.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
@@ -256,6 +257,7 @@ static void handle_command(char *line);
 
 void app_main(void) {
 
+    antenna_init();
     esp_log_level_set("*",ESP_LOG_NONE);
     esp_err_t e=nvs_flash_init();
     if(e==ESP_ERR_NVS_NO_FREE_PAGES||e==ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -302,6 +304,9 @@ static void handle_command(char *line) {
 #define CAP_MAX_WORDS IQ_WORDS   /* C5: BIGCAP limit from c5_opt_caps.h */
 #endif
     if(radar_link_command(line)) return;
+#if CONFIG_ESP_SDR_ANTENNA_SWITCH
+    if(antenna_command(line)) return;
+#endif
 #ifdef RING_PROBE
     if(ring_probe_command(line)) return;
 #endif
@@ -357,6 +362,9 @@ static void handle_command(char *line) {
             reply("CAPS SPEC SPECN SPECCAPS SPECSTAT DCT UARTBAUD RXLIMITS GAIN HWAGC IQ8 SERIALLEASE"
 #if CONFIG_ESP_SDR_RADAR_ENABLED
                   " RADAR"
+#endif
+#if CONFIG_ESP_SDR_ANTENNA_SWITCH
+                  " ANTENNA"
 #endif
                   " TUNEEXT"
 #if !CONFIG_IDF_TARGET_ESP32C6

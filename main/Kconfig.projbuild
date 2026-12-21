@@ -83,3 +83,30 @@ menu "ESPsoup radar link"
         default 17
 
 endmenu
+
+menu "Antenna switch"
+
+    config ESP_SDR_ANTENNA_SWITCH
+        bool "XIAO ESP32-C6 RF switch (ANT?, ANT INTERNAL / EXTERNAL)"
+        depends on IDF_TARGET_ESP32C6
+        default n
+        help
+            Drive the FM8625H RF switch of a Seeed Studio XIAO ESP32-C6 so
+            the 2.4 GHz antenna can be selected at runtime: ANT INTERNAL
+            selects the onboard ceramic antenna (boot default), ANT EXTERNAL
+            the u.FL connector. The 60 GHz radar link is not affected.
+            Adds the ANTENNA token to CAPS.
+
+    config ESP_SDR_ANTENNA_SWITCH_ENABLE_PIN
+        int "RF switch supply GPIO (low = on)"
+        depends on ESP_SDR_ANTENNA_SWITCH
+        range 0 30
+        default 3
+
+    config ESP_SDR_ANTENNA_SELECT_PIN
+        int "RF switch port select GPIO (low = onboard, high = external)"
+        depends on ESP_SDR_ANTENNA_SWITCH
+        range 0 30
+        default 14
+
+endmenu

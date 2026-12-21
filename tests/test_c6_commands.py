@@ -37,8 +37,14 @@ static unsigned burst_serial_baud(void) { return 2000000; }
 static bool spectrum_command(const char *s,unsigned f,void *acquire){return false;}
 static bool ring_test(const char *s){return false;}
 static void reply(const char *s) { snprintf(response,sizeof(response),"%s",s); }
+static bool radar_link_command(const char *s) { (void)s; return false; }
 static bool gain_command(const char *s) { return false; }
 static bool limits_command(const char *s) { return false; }
+static int antenna_calls;
+static bool antenna_command(const char *s) {
+ if(!strcmp(s,"ANT?")){antenna_calls++;reply("ANT INTERNAL\n");return true;}
+ return false;
+}
 static bool capture(unsigned n,unsigned d,unsigned f) { ++captures;last_samples=n;last_format=f;return true; }
 static void vTaskDelay(int ticks) {}
 static unsigned phy_chip_i2c_readReg(unsigned a,unsigned b,unsigned c) { return 4; }
@@ -74,6 +80,13 @@ int main(void) {
  command("ALPF 63");assert(rx_analog_filter==63);
  command("ALPF AUTO");assert(rx_analog_filter==-1);
  command("ALPF 64");assert(!strcmp(response,"ERR command\n"));
+#if CONFIG_ESP_SDR_ANTENNA_SWITCH
+ command("CAPS");assert(strstr(response,"ANTENNA"));
+ command("ANT?");assert(antenna_calls==1 && !strcmp(response,"ANT INTERNAL\n"));
+#else
+ command("CAPS");assert(!strstr(response,"ANTENNA"));
+ command("ANT?");assert(antenna_calls==0 && !strcmp(response,"ERR command\n"));
+#endif
  command("RANGE?");assert(!strcmp(response,"RANGE 100 6000 1\n"));
  command("CAPS");assert(strstr(response,"TUNEEXT"));
  for(unsigned f=100;f<=6000;f++){
@@ -97,7 +110,7 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'commands.c';path.write_text(stub+handler+check)
-            for c61 in [0]:
-                binary=Path(tmp)/f'commands-{c61}'
-                subprocess.run(['cc','-std=c11','-DCONFIG_IDF_TARGET_ESP32C6=1','-I'+str(Path(__file__).resolve().parents[1]/'main/common'),f'-DCONFIG_IDF_TARGET_ESP32C61={c61}','-DCONFIG_IDF_TARGET_ESP32C5=0',str(path),'-o',str(binary)],check=True)
+            for antenna in [0, 1]:
+                binary=Path(tmp)/f'commands-{antenna}'
+                subprocess.run(['cc','-std=c11','-DCONFIG_IDF_TARGET_ESP32C6=1','-I'+str(Path(__file__).resolve().parents[1]/'main/common'),'-DCONFIG_IDF_TARGET_ESP32C61=0','-DCONFIG_IDF_TARGET_ESP32C5=0',f'-DCONFIG_ESP_SDR_ANTENNA_SWITCH={antenna}',str(path),'-o',str(binary)],check=True)
                 subprocess.run([str(binary)],check=True)
